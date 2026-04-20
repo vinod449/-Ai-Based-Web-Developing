@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NeuralMind — AI Platform</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #050810;
+      --surface: #0c1120;
+      --surface2: #121929;
+      --accent: #00f5c8;
+      --accent2: #7b5ea7;
+      --accent3: #ff6b6b;
+      --text: #e8edf5;
+      --muted: #6b7a99;
+      --card-border: rgba(0,245,200,0.12);
+      --glow: 0 0 40px rgba(0,245,200,0.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* CUSTOM CURSOR */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.1s ease;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1.5px solid var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      opacity: 0.5;
+      transition: all 0.18s ease;
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ANIMATED GRID BACKGROUND */
+    .grid-bg {
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,245,200,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,200,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridPan 25s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    @keyframes gridPan {
+      0%   { background-position: 0 0; }
+      100% { background-position: 60px 60px; }
+    }
+
+    /* FLOATING ORBS */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 12s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(0,245,200,0.12), transparent 70%);
+      top: -150px; left: -150px;
+      animation-delay: 0s;
+    }
+    .orb-2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(123,94,167,0.15), transparent 70%);
+      bottom: -100px; right: -100px;
+      animation-delay: -5s;
+    }
+    .orb-3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(255,107,107,0.08), transparent 70%);
+      top: 50%; left: 50%;
+      animation-delay: -3s;
+    }
+    @keyframes orbFloat {
+      0%   { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 30px) scale(1.08); }
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background: rgba(5,8,16,0.7) !important;
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0,245,200,0.08);
+      padding: 16px 0;
+      position: fixed !important;
+      width: 100%; top: 0; z-index: 1000;
+      animation: slideDown 0.7s ease both;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .navbar-brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: var(--text) !important;
+      letter-spacing: -0.5px;
+    }
+    .navbar-brand span { color: var(--accent); }
+    .nav-link {
+      color: var(--muted) !important;
+      font-size: 0.88rem;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      transition: color 0.2s;
+      padding: 6px 14px !important;
+    }
+    .nav-link:hover { color: var(--accent) !important; }
+    .btn-nav {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 20px;
+      border-radius: 40px;
+      letter-spacing: 0.5px;
+      transition: all 0.25s;
+    }
+    .btn-nav:hover {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      padding: 140px 0 100px;
+      z-index: 1;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,245,200,0.08);
+      border: 1px solid rgba(0,245,200,0.2);
+      border-radius: 40px;
+      padding: 6px 16px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 28px;
+      animation: fadeUp 0.8s 0.2s both;
+    }
+    .hero-badge .dot {
+      width: 7px; height: 7px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(1.4); }
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(3rem, 7vw, 6.5rem);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -3px;
+      margin-bottom: 24px;
+      animation: fadeUp 0.9s 0.35s both;
+    }
+    .hero h1 .line-accent {
+      background: linear-gradient(135deg, var(--accent) 0%, #00c9a7 50%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: 1.12rem;
+      color: var(--muted);
+      max-width: 540px;
+      line-height: 1.75;
+      margin-bottom: 40px;
+      font-weight: 300;
+      animation: fadeUp 0.9s 0.5s both;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      animation: fadeUp 0.9s 0.65s both;
+    }
+    .btn-primary-hero {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 14px 32px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border-radius: 50px;
+      letter-spacing: 0.3px;
+      transition: all 0.3s;
+      box-shadow: 0 0 30px rgba(0,245,200,0.3);
+      cursor: none;
+    }
+    .btn-primary-hero:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 0 50px rgba(0,245,200,0.5);
+    }
+    .btn-ghost-hero {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 14px 32px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border-radius: 50px;
+      transition: all 0.3s;
+      cursor: none;
+    }
+    .btn-ghost-hero:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-3px);
+    }
+
+    /* ROBOT HERO VISUAL */
+    .hero-visual {
+      position: relative;
+      animation: fadeIn 1.2s 0.5s both;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* ROBOT FACE */
+    .robot-face-wrap {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 0 auto;
+      filter: drop-shadow(0 0 40px rgba(0,245,200,0.35));
+      animation: robotFloat 3.5s ease-in-out infinite;
+    }
+    @keyframes robotFloat {
+      0%,100% { transform: translateY(0px) rotate(-1deg); }
+      50%      { transform: translateY(-18px) rotate(1deg); }
+    }
+
+    /* RUNNING ROBOT BANNER */
+    .robot-run-banner {
+      width: 100%;
+      max-width: 520px;
+      height: 130px;
+      position: relative;
+      overflow: hidden;
+      background: rgba(0,245,200,0.03);
+      border: 1px solid rgba(0,245,200,0.1);
+      border-radius: 20px;
+      margin-top: 20px;
+    }
+    .robot-run-banner::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      animation: scanLine 2s linear infinite;
+    }
+    @keyframes scanLine {
+      0%   { opacity: 0.3; }
+      50%  { opacity: 1; }
+      100% { opacity: 0.3; }
+    }
+    .ground-line {
+      position: absolute;
+      bottom: 28px; left: 0; right: 0;
+      height: 1px;
+      background: rgba(0,245,200,0.15);
+    }
+    .running-robot {
+      position: absolute;
+      bottom: 28px;
+      animation: runAcross 4s linear infinite;
+    }
+    @keyframes runAcross {
+      0%   { left: -80px; }
+      100% { left: calc(100% + 20px); }
+    }
+    .banner-label {
+      position: absolute;
+      top: 12px; left: 16px;
+      font-size: 0.68rem;
+      color: var(--accent);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+    .banner-status {
+      position: absolute;
+      top: 12px; right: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-family: 'Syne', sans-serif;
+    }
+    .status-dot {
+      width: 6px; height: 6px;
+      background: #28c840;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    /* speed lines */
+    .speed-line {
+      position: absolute;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,245,200,0.4));
+      bottom: 0;
+      animation: speedLineAnim 4s linear infinite;
+    }
+    @keyframes speedLineAnim {
+      0%   { left: -200px; opacity: 0; }
+      20%  { opacity: 1; }
+      100% { left: calc(100% + 20px); opacity: 0; }
+    }
+
+    /* STATS BAR */
+    .stats-bar {
+      position: relative; z-index: 1;
+      padding: 40px 0;
+      border-top: 1px solid rgba(0,245,200,0.07);
+      border-bottom: 1px solid rgba(0,245,200,0.07);
+      background: rgba(12,17,32,0.6);
+      backdrop-filter: blur(10px);
+    }
+    .stat-item {
+      text-align: center;
+      padding: 0 20px;
+      border-right: 1px solid rgba(255,255,255,0.05);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--accent);
+      display: block;
+      line-height: 1;
+      letter-spacing: -2px;
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    /* SECTIONS */
+    section { position: relative; z-index: 1; }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+      padding: 4px 12px;
+      border: 1px solid rgba(0,245,200,0.2);
+      border-radius: 4px;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.08;
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      color: var(--muted);
+      font-size: 1.05rem;
+      font-weight: 300;
+      max-width: 460px;
+      line-height: 1.7;
+    }
+
+    /* FEATURES */
+    .features { padding: 100px 0; }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 36px 32px;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.35s ease;
+      animation: fadeUp 0.6s both;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 20%, rgba(0,245,200,0.06), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.35s;
+    }
+    .feature-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(0,245,200,0.3);
+      box-shadow: var(--glow);
+    }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 22px;
+      background: rgba(0,245,200,0.08);
+      border: 1px solid rgba(0,245,200,0.15);
+      color: var(--accent);
+    }
+    .feature-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+    }
+    .feature-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .feature-card .arrow-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 20px;
+      transition: gap 0.2s;
+    }
+    .feature-card:hover .arrow-link { gap: 10px; }
+
+    /* HOW IT WORKS */
+    .how { padding: 100px 0; background: rgba(12,17,32,0.4); }
+    .step-card {
+      display: flex;
+      gap: 24px;
+      padding: 32px;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 20px;
+      margin-bottom: 20px;
+      transition: all 0.3s;
+      animation: fadeLeft 0.6s both;
+    }
+    .step-card:hover {
+      border-color: var(--card-border);
+      transform: translateX(6px);
+    }
+    .step-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 3rem;
+      font-weight: 800;
+      color: rgba(0,245,200,0.12);
+      line-height: 1;
+      min-width: 56px;
+    }
+    .step-card h4 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+    .step-card p { font-size: 0.87rem; color: var(--muted); line-height: 1.65; }
+
+    /* AI DEMO */
+    .demo-section { padding: 100px 0; }
+    .demo-terminal {
+      background: #080d1a;
+      border: 1px solid rgba(0,245,200,0.15);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+    }
+    .terminal-bar {
+      background: var(--surface);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .terminal-dot {
+      width: 11px; height: 11px;
+      border-radius: 50%;
+    }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #ffbd2e; }
+    .dot-g { background: #28c840; }
+    .terminal-title {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 0 auto;
+      font-family: 'DM Mono', monospace;
+    }
+    .terminal-body {
+      padding: 28px 24px;
+      font-size: 0.85rem;
+      line-height: 1.9;
+      font-family: 'Courier New', monospace;
+      min-height: 280px;
+    }
+    .t-prompt { color: var(--accent); }
+    .t-cmd { color: #c9d1e3; }
+    .t-out { color: var(--muted); }
+    .t-highlight { color: #ffbd2e; }
+    .t-success { color: #28c840; }
+    .cursor-blink {
+      display: inline-block;
+      width: 8px; height: 16px;
+      background: var(--accent);
+      animation: blink 1s steps(1) infinite;
+      vertical-align: middle;
+    }
+    @keyframes blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
+
+    /* PRICING */
+    .pricing { padding: 100px 0; }
+    .pricing-card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 24px;
+      padding: 40px 36px;
+      height: 100%;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .pricing-card.featured {
+      border-color: var(--accent);
+      background: linear-gradient(160deg, rgba(0,245,200,0.06) 0%, var(--surface) 60%);
+      box-shadow: var(--glow);
+    }
+    .featured-badge {
+      position: absolute;
+      top: 20px; right: 20px;
+      background: var(--accent);
+      color: var(--bg);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 40px;
+      letter-spacing: 0.5px;
+    }
+    .pricing-card:hover { transform: translateY(-6px); }
+    .plan-name {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .plan-price {
+      font-family: 'Syne', sans-serif;
+      font-size: 3.2rem;
+      font-weight: 800;
+      letter-spacing: -3px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .plan-price span { font-size: 1.2rem; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+    .plan-desc { font-size: 0.84rem; color: var(--muted); margin-bottom: 28px; }
+    .plan-features { list-style: none; padding: 0; margin-bottom: 32px; }
+    .plan-features li {
+      font-size: 0.87rem;
+      color: var(--text);
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .plan-features li i { color: var(--accent); font-size: 0.8rem; }
+    .btn-plan {
+      width: 100%;
+      padding: 14px;
+      border-radius: 50px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.3px;
+      transition: all 0.3s;
+      cursor: none;
+    }
+    .btn-plan-outline {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text);
+    }
+    .btn-plan-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-plan-filled {
+      background: var(--accent);
+      border: none;
+      color: var(--bg);
+      box-shadow: 0 0 24px rgba(0,245,200,0.3);
+    }
+    .btn-plan-filled:hover {
+      box-shadow: 0 0 40px rgba(0,245,200,0.5);
+      transform: scale(1.02);
+    }
+
+    /* TESTIMONIALS */
+    .testimonials { padding: 100px 0; background: rgba(12,17,32,0.4); }
+    .testi-card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 20px;
+      padding: 32px;
+      height: 100%;
+      transition: all 0.3s;
+    }
+    .testi-card:hover {
+      border-color: var(--card-border);
+      transform: translateY(-5px);
+    }
+    .stars { color: #ffbd2e; font-size: 0.85rem; margin-bottom: 16px; }
+    .testi-card blockquote {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.75;
+      margin-bottom: 22px;
+      font-style: italic;
+      opacity: 0.88;
+    }
+    .testi-author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: white;
+      flex-shrink: 0;
+    }
+    .author-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .author-role { font-size: 0.78rem; color: var(--muted); }
+
+    /* CTA */
+    .cta-section {
+      padding: 120px 0;
+      text-align: center;
+      position: relative;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(0,245,200,0.06), transparent 70%);
+    }
+    .cta-section h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      font-weight: 800;
+      letter-spacing: -3px;
+      margin-bottom: 20px;
+    }
+    .cta-section p {
+      color: var(--muted);
+      font-size: 1.1rem;
+      margin-bottom: 40px;
+      font-weight: 300;
+    }
+    .cta-input-group {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid rgba(0,245,200,0.2);
+      border-radius: 50px;
+      padding: 6px 6px 6px 24px;
+    }
+    .cta-input {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .cta-input::placeholder { color: var(--muted); }
+
+    /* FOOTER */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      padding: 60px 0 30px;
+      position: relative;
+      z-index: 1;
+    }
+    .footer-brand {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .footer-brand span { color: var(--accent); }
+    .footer-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 260px;
+    }
+    .footer-heading {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+    .footer-links { list-style: none; padding: 0; }
+    .footer-links li { margin-bottom: 10px; }
+    .footer-links a {
+      font-size: 0.86rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-bottom {
+      margin-top: 50px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-bottom p { font-size: 0.8rem; color: var(--muted); margin: 0; }
+    .social-links { display: flex; gap: 14px; }
+    .social-links a {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .social-links a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes fadeLeft {
+      from { opacity: 0; transform: translateX(-30px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: rgba(0,245,200,0.3); border-radius: 4px; }
+
+    /* TYPING ANIMATION */
+    .typing-text::after {
+      content: '|';
+      color: var(--accent);
+      animation: blink 0.75s steps(1) infinite;
+    }
+
+    /* PARTICLE CANVAS */
+    #particleCanvas {
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    @media (max-width: 768px) {
+      .hero h1 { letter-spacing: -1.5px; }
+      .stat-item { border-right: none; padding: 10px; }
+      .cta-input-group { flex-direction: column; border-radius: 16px; padding: 16px; }
+      .cta-input-group .btn-primary-hero { border-radius: 50px; }
+    }
+
+    /* ============================
+       SPEAKING ROBOT BANNER
+    ============================ */
+    .speak-banner {
+      position: relative;
+      z-index: 10;
+      background: rgba(5,8,16,0.85);
+      border-top: 1px solid rgba(0,245,200,0.15);
+      border-bottom: 1px solid rgba(0,245,200,0.15);
+      backdrop-filter: blur(16px);
+      padding: 18px 0;
+      overflow: hidden;
+    }
+    .speak-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(0,245,200,0.04) 30%,
+        rgba(123,94,167,0.04) 70%,
+        transparent 100%
+      );
+      pointer-events: none;
+    }
+    .speak-banner-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* Robot mini head */
+    .speak-robot-icon {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .speak-robot-icon svg {
+      filter: drop-shadow(0 0 12px rgba(0,245,200,0.5));
+    }
+
+    /* Speech bubble */
+    .speech-bubble {
+      position: relative;
+      background: rgba(12,17,32,0.9);
+      border: 1px solid rgba(0,245,200,0.3);
+      border-radius: 16px;
+      padding: 12px 22px;
+      max-width: 480px;
+      box-shadow: 0 0 24px rgba(0,245,200,0.1);
+    }
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      border-right: 10px solid rgba(0,245,200,0.3);
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      left: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+      border-right: 9px solid rgba(12,17,32,0.9);
+    }
+    .speech-text {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.2px;
+      line-height: 1.4;
+    }
+    .speech-text .hi { color: var(--accent); }
+    .speech-text .ai-site { color: #7b5ea7; }
+
+    /* Sound wave bars */
+    .sound-wave {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 32px;
+    }
+    .wave-bar {
+      width: 4px;
+      border-radius: 2px;
+      background: var(--accent);
+      transform-origin: bottom;
+      opacity: 0.3;
+      transition: height 0.05s ease;
+    }
+    .sound-wave.speaking .wave-bar { opacity: 1; }
+    .wave-bar:nth-child(1)  { height: 8px;  animation: waveAnim 0.6s 0.0s ease-in-out infinite alternate; }
+    .wave-bar:nth-child(2)  { height: 16px; animation: waveAnim 0.6s 0.1s ease-in-out infinite alternate; }
+    .wave-bar:nth-child(3)  { height: 24px; animation: waveAnim 0.5s 0.15s ease-in-out infinite alternate; }
+    .wave-bar:nth-child(4)  { height: 32px; animation: waveAnim 0.7s 0.05s ease-in-out infinite alternate; }
+    .wave-bar:nth-child(5)  { height: 20px; animation: waveAnim 0.55s 0.2s ease-in-out infinite alternate; }
+    .wave-bar:nth-child(6)  { height: 28px; animation: waveAnim 0.65s 0.1s ease-in-out infinite alternate; }
+    .wave-bar:nth-child(7)  { height: 14px; animation: waveAnim 0.6s 0.25s ease-in-out infinite alternate; }
+    .wave-bar:nth-child(8)  { height: 22px; animation: waveAnim 0.5s 0.0s ease-in-out infinite alternate; }
+    .wave-bar:nth-child(9)  { height: 10px; animation: waveAnim 0.7s 0.15s ease-in-out infinite alternate; }
+    .wave-bar:nth-child(10) { height: 6px;  animation: waveAnim 0.6s 0.2s ease-in-out infinite alternate; }
+    @keyframes waveAnim {
+      from { transform: scaleY(0.2); }
+      to   { transform: scaleY(1); }
+    }
+    .sound-wave:not(.speaking) .wave-bar {
+      animation-play-state: paused;
+      transform: scaleY(0.2);
+    }
+
+    /* Speak button */
+    .btn-speak {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,245,200,0.1);
+      border: 1px solid rgba(0,245,200,0.35);
+      color: var(--accent);
+      font-family: 'Syne', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 8px 18px;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: all 0.25s;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .btn-speak:hover {
+      background: rgba(0,245,200,0.2);
+      box-shadow: 0 0 20px rgba(0,245,200,0.3);
+      transform: scale(1.04);
+    }
+    .btn-speak.speaking {
+      background: rgba(255,107,107,0.15);
+      border-color: rgba(255,107,107,0.4);
+      color: #ff6b6b;
+    }
+    .btn-speak .speak-icon {
+      font-size: 1rem;
+    }
+
+    /* Typing effect for speech text */
+    @keyframes typeCursor {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: var(--accent);
+      margin-left: 2px;
+      vertical-align: middle;
+      animation: typeCursor 0.7s steps(1) infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CURSOR -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- BACKGROUND -->
+  <div class="grid-bg"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="#">Neural<span>Mind</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" style="border-color:rgba(0,245,200,0.3);color:var(--accent)">
+        <i class="bi bi-list" style="font-size:1.4rem"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav mx-auto gap-1">
+          <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+          <li class="nav-item"><a class="nav-link" href="#how">How It Works</a></li>
+          <li class="nav-item"><a class="nav-link" href="#demo">Demo</a></li>
+          <li class="nav-item"><a class="nav-link" href="#pricing">Pricing</a></li>
+          <li class="nav-item"><a class="nav-link" href="#testimonials">Reviews</a></li>
+        </ul>
+        <div class="d-flex gap-2 align-items-center mt-3 mt-lg-0">
+          <a href="#" class="nav-link">Sign In</a>
+          <a href="#" class="btn btn-nav">Get Started</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- SPEAKING ROBOT BANNER -->
+  <div class="speak-banner" id="speakBanner" style="margin-top:72px;">
+    <div class="container">
+      <div class="speak-banner-inner">
+
+        <!-- Mini Robot Head SVG -->
+        <div class="speak-robot-icon">
+          <svg id="speakRobotSvg" viewBox="0 0 80 88" width="64" height="70" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="srGlow">
+                <feGaussianBlur stdDeviation="2" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <linearGradient id="srHead" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0e1e35"/>
+                <stop offset="100%" stop-color="#081422"/>
+              </linearGradient>
+            </defs>
+            <!-- Neck -->
+            <rect x="32" y="66" width="16" height="12" rx="4" fill="#0a1525" stroke="rgba(0,245,200,0.2)" stroke-width="1"/>
+            <!-- Head -->
+            <rect x="6" y="12" width="68" height="56" rx="14" fill="url(#srHead)" stroke="rgba(0,245,200,0.3)" stroke-width="1.5"/>
+            <!-- Antenna -->
+            <line x1="40" y1="12" x2="40" y2="2" stroke="rgba(0,245,200,0.6)" stroke-width="1.5"/>
+            <circle cx="40" cy="0" r="3.5" fill="#00f5c8" filter="url(#srGlow)">
+              <animate attributeName="opacity" values="1;0.3;1" dur="1s" repeatCount="indefinite"/>
+            </circle>
+            <!-- Eye sockets -->
+            <rect x="13" y="24" width="22" height="16" rx="5" fill="#060e1a" stroke="rgba(0,245,200,0.2)" stroke-width="1"/>
+            <rect x="45" y="24" width="22" height="16" rx="5" fill="#060e1a" stroke="rgba(0,245,200,0.2)" stroke-width="1"/>
+            <!-- Left eye -->
+            <circle cx="24" cy="32" r="6" fill="none" stroke="#00f5c8" stroke-width="1.2" filter="url(#srGlow)"/>
+            <circle cx="24" cy="32" r="3.5" fill="#00f5c8" filter="url(#srGlow)" id="srPupilL"/>
+            <circle cx="25" cy="31" r="1.2" fill="white"/>
+            <!-- Right eye -->
+            <circle cx="56" cy="32" r="6" fill="none" stroke="#00f5c8" stroke-width="1.2" filter="url(#srGlow)"/>
+            <circle cx="56" cy="32" r="3.5" fill="#00f5c8" filter="url(#srGlow)" id="srPupilR"/>
+            <circle cx="57" cy="31" r="1.2" fill="white"/>
+            <!-- Mouth / Speaker animated bars -->
+            <rect x="14" y="50" width="52" height="14" rx="5" fill="#060e1a" stroke="rgba(0,245,200,0.18)" stroke-width="1"/>
+            <rect id="sm1" x="18" y="53" width="4" height="8" rx="2" fill="rgba(0,245,200,0.6)"/>
+            <rect id="sm2" x="24" y="53" width="4" height="8" rx="2" fill="rgba(0,245,200,0.75)"/>
+            <rect id="sm3" x="30" y="53" width="4" height="8" rx="2" fill="#00f5c8"/>
+            <rect id="sm4" x="36" y="53" width="4" height="8" rx="2" fill="rgba(0,245,200,0.75)"/>
+            <rect id="sm5" x="42" y="53" width="4" height="8" rx="2" fill="rgba(0,245,200,0.6)"/>
+            <rect id="sm6" x="48" y="53" width="4" height="8" rx="2" fill="rgba(0,245,200,0.5)"/>
+            <rect id="sm7" x="54" y="53" width="4" height="8" rx="2" fill="rgba(0,245,200,0.4)"/>
+          </svg>
+        </div>
+
+        <!-- Speech Bubble -->
+        <div class="speech-bubble">
+          <div class="speech-text" id="speechTextEl">
+            <span class="hi">Hi, I am Robot</span> — <span class="ai-site">This is an AI Support Website</span><span class="typing-cursor" id="typCursor"></span>
+          </div>
+        </div>
+
+        <!-- Sound Wave -->
+        <div class="sound-wave" id="soundWave">
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+        </div>
+
+        <!-- Speak Button -->
+        <button class="btn-speak" id="speakBtn" onclick="triggerSpeak()">
+          <span class="speak-icon">🔊</span>
+          <span id="speakBtnTxt">Hear Me</span>
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero" style="padding-top:60px;">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <div class="hero-badge">
+            <span class="dot"></span>
+            Now in Public Beta — Join 50,000+ users
+          </div>
+          <h1>Build<br>Smarter<br>with <span class="line-accent">AI.</span></h1>
+          <p>NeuralMind gives your team superpowers. Automate workflows, generate insights, and create content at the speed of thought — powered by next-gen AI.</p>
+          <div class="hero-actions">
+            <button class="btn-primary-hero">Start for Free <i class="bi bi-arrow-right ms-1"></i></button>
+            <button class="btn-ghost-hero"><i class="bi bi-play-circle me-2"></i>Watch Demo</button>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="hero-visual">
+
+            <!-- ANIMATED ROBOT FACE -->
+            <div class="robot-face-wrap">
+              <svg id="robotFaceSvg" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg" width="280" height="280">
+                <defs>
+                  <filter id="rfGlow">
+                    <feGaussianBlur stdDeviation="4" result="blur"/>
+                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                  <filter id="rfGlow2">
+                    <feGaussianBlur stdDeviation="8" result="blur"/>
+                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                  <linearGradient id="headGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#0e1e35"/>
+                    <stop offset="100%" stop-color="#081422"/>
+                  </linearGradient>
+                  <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#00f5c8"/>
+                    <stop offset="100%" stop-color="#7b5ea7"/>
+                  </linearGradient>
+                  <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#00f5c8" stop-opacity="1"/>
+                    <stop offset="60%" stop-color="#00c9a7" stop-opacity="0.6"/>
+                    <stop offset="100%" stop-color="#00f5c8" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+
+                <!-- NECK -->
+                <rect x="118" y="218" width="44" height="28" rx="6" fill="#0b1828" stroke="rgba(0,245,200,0.2)" stroke-width="1"/>
+                <rect x="126" y="222" width="10" height="20" rx="3" fill="rgba(0,245,200,0.15)"/>
+                <rect x="144" y="222" width="10" height="20" rx="3" fill="rgba(0,245,200,0.15)"/>
+
+                <!-- SHOULDERS / COLLAR -->
+                <rect x="60" y="238" width="160" height="30" rx="12" fill="#0b1828" stroke="rgba(0,245,200,0.15)" stroke-width="1"/>
+                <rect x="80" y="243" width="120" height="4" rx="2" fill="url(#accentGrad)" opacity="0.5"/>
+
+                <!-- HEAD BODY -->
+                <rect x="50" y="48" width="180" height="174" rx="28" fill="url(#headGrad)" stroke="rgba(0,245,200,0.25)" stroke-width="1.5"/>
+
+                <!-- HEAD HIGHLIGHT -->
+                <rect x="60" y="52" width="80" height="30" rx="8" fill="rgba(255,255,255,0.03)"/>
+
+                <!-- ANTENNA -->
+                <line x1="140" y1="48" x2="140" y2="20" stroke="rgba(0,245,200,0.5)" stroke-width="2"/>
+                <circle cx="140" cy="15" r="6" fill="none" stroke="#00f5c8" stroke-width="1.5" filter="url(#rfGlow)">
+                  <animate attributeName="r" values="6;9;6" dur="1.5s" repeatCount="indefinite"/>
+                  <animate attributeName="opacity" values="1;0.4;1" dur="1.5s" repeatCount="indefinite"/>
+                </circle>
+                <circle cx="140" cy="15" r="3" fill="#00f5c8" filter="url(#rfGlow)"/>
+
+                <!-- SIDE PANELS -->
+                <rect x="50" y="80" width="18" height="50" rx="6" fill="#0a1525" stroke="rgba(0,245,200,0.15)" stroke-width="1"/>
+                <rect x="55" y="88" width="6" height="8" rx="2" fill="rgba(0,245,200,0.3)">
+                  <animate attributeName="opacity" values="1;0.2;1" dur="0.8s" repeatCount="indefinite"/>
+                </rect>
+                <rect x="55" y="100" width="6" height="8" rx="2" fill="rgba(123,94,167,0.5)">
+                  <animate attributeName="opacity" values="0.5;1;0.5" dur="1.1s" repeatCount="indefinite"/>
+                </rect>
+                <rect x="55" y="112" width="6" height="8" rx="2" fill="rgba(255,107,107,0.4)">
+                  <animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" repeatCount="indefinite"/>
+                </rect>
+
+                <rect x="212" y="80" width="18" height="50" rx="6" fill="#0a1525" stroke="rgba(0,245,200,0.15)" stroke-width="1"/>
+                <rect x="219" y="88" width="6" height="8" rx="2" fill="rgba(0,245,200,0.3)">
+                  <animate attributeName="opacity" values="0.2;1;0.2" dur="0.9s" repeatCount="indefinite"/>
+                </rect>
+                <rect x="219" y="100" width="6" height="8" rx="2" fill="rgba(123,94,167,0.5)">
+                  <animate attributeName="opacity" values="1;0.4;1" dur="1.3s" repeatCount="indefinite"/>
+                </rect>
+
+                <!-- EYE SOCKETS -->
+                <rect x="74" y="88" width="56" height="44" rx="12" fill="#060e1a" stroke="rgba(0,245,200,0.2)" stroke-width="1"/>
+                <rect x="150" y="88" width="56" height="44" rx="12" fill="#060e1a" stroke="rgba(0,245,200,0.2)" stroke-width="1"/>
+
+                <!-- EYE GLOW BG -->
+                <ellipse cx="102" cy="110" rx="20" ry="16" fill="url(#eyeGlow)" opacity="0.3"/>
+                <ellipse cx="178" cy="110" rx="20" ry="16" fill="url(#eyeGlow)" opacity="0.3"/>
+
+                <!-- LEFT EYE - ANIMATED SCAN -->
+                <g id="leftEye">
+                  <rect x="78" y="92" width="48" height="36" rx="8" fill="none"/>
+                  <!-- Scan lines -->
+                  <line x1="78" y1="100" x2="126" y2="100" stroke="rgba(0,245,200,0.1)" stroke-width="0.5"/>
+                  <line x1="78" y1="106" x2="126" y2="106" stroke="rgba(0,245,200,0.1)" stroke-width="0.5"/>
+                  <line x1="78" y1="112" x2="126" y2="112" stroke="rgba(0,245,200,0.1)" stroke-width="0.5"/>
+                  <line x1="78" y1="118" x2="126" y2="118" stroke="rgba(0,245,200,0.1)" stroke-width="0.5"/>
+                  <!-- Main iris -->
+                  <circle cx="102" cy="110" r="13" fill="none" stroke="#00f5c8" stroke-width="1.5" filter="url(#rfGlow)"/>
+                  <circle cx="102" cy="110" r="8" fill="rgba(0,245,200,0.15)"/>
+                  <circle cx="102" cy="110" r="5" fill="#00f5c8" filter="url(#rfGlow)"/>
+                  <circle cx="102" cy="110" r="2" fill="white"/>
+                  <!-- Rotating ring -->
+                  <circle cx="102" cy="110" r="16" fill="none" stroke="rgba(0,245,200,0.3)" stroke-width="1" stroke-dasharray="4 6">
+                    <animateTransform attributeName="transform" type="rotate" from="0 102 110" to="360 102 110" dur="3s" repeatCount="indefinite"/>
+                  </circle>
+                  <!-- Eye blink -->
+                  <rect id="lBlink" x="78" y="128" width="48" height="0" rx="4" fill="#060e1a">
+                    <animate attributeName="height" values="0;36;0" keyTimes="0;0.5;1" dur="4s" begin="2s" repeatCount="indefinite"/>
+                    <animate attributeName="y" values="128;92;128" keyTimes="0;0.5;1" dur="4s" begin="2s" repeatCount="indefinite"/>
+                  </rect>
+                </g>
+
+                <!-- RIGHT EYE -->
+                <g id="rightEye">
+                  <line x1="154" y1="100" x2="202" y2="100" stroke="rgba(0,245,200,0.1)" stroke-width="0.5"/>
+                  <line x1="154" y1="106" x2="202" y2="106" stroke="rgba(0,245,200,0.1)" stroke-width="0.5"/>
+                  <line x1="154" y1="112" x2="202" y2="112" stroke="rgba(0,245,200,0.1)" stroke-width="0.5"/>
+                  <line x1="154" y1="118" x2="202" y2="118" stroke="rgba(0,245,200,0.1)" stroke-width="0.5"/>
+                  <circle cx="178" cy="110" r="13" fill="none" stroke="#00f5c8" stroke-width="1.5" filter="url(#rfGlow)"/>
+                  <circle cx="178" cy="110" r="8" fill="rgba(0,245,200,0.15)"/>
+                  <circle cx="178" cy="110" r="5" fill="#00f5c8" filter="url(#rfGlow)"/>
+                  <circle cx="178" cy="110" r="2" fill="white"/>
+                  <circle cx="178" cy="110" r="16" fill="none" stroke="rgba(0,245,200,0.3)" stroke-width="1" stroke-dasharray="4 6">
+                    <animateTransform attributeName="transform" type="rotate" from="360 178 110" to="0 178 110" dur="3s" repeatCount="indefinite"/>
+                  </circle>
+                  <rect x="154" y="128" width="48" height="0" rx="4" fill="#060e1a">
+                    <animate attributeName="height" values="0;36;0" keyTimes="0;0.5;1" dur="4s" begin="2s" repeatCount="indefinite"/>
+                    <animate attributeName="y" values="128;92;128" keyTimes="0;0.5;1" dur="4s" begin="2s" repeatCount="indefinite"/>
+                  </rect>
+                </g>
+
+                <!-- NOSE SENSOR -->
+                <rect x="128" y="146" width="24" height="12" rx="6" fill="#060e1a" stroke="rgba(0,245,200,0.2)" stroke-width="1"/>
+                <circle cx="140" cy="152" r="3" fill="rgba(0,245,200,0.6)">
+                  <animate attributeName="opacity" values="0.4;1;0.4" dur="1.8s" repeatCount="indefinite"/>
+                </circle>
+
+                <!-- MOUTH / SPEAKER GRILLE -->
+                <rect x="82" y="168" width="116" height="36" rx="10" fill="#060e1a" stroke="rgba(0,245,200,0.18)" stroke-width="1"/>
+                <!-- Speaker bars animated -->
+                <rect x="92" y="174" width="6" height="24" rx="3" fill="rgba(0,245,200,0.5)">
+                  <animate attributeName="height" values="24;8;20;14;24" dur="0.6s" repeatCount="indefinite"/>
+                  <animate attributeName="y" values="174;182;175;179;174" dur="0.6s" repeatCount="indefinite"/>
+                </rect>
+                <rect x="102" y="174" width="6" height="24" rx="3" fill="rgba(0,245,200,0.7)">
+                  <animate attributeName="height" values="10;24;12;20;10" dur="0.5s" repeatCount="indefinite"/>
+                  <animate attributeName="y" values="181;174;180;176;181" dur="0.5s" repeatCount="indefinite"/>
+                </rect>
+                <rect x="112" y="174" width="6" height="24" rx="3" fill="#00f5c8" filter="url(#rfGlow)">
+                  <animate attributeName="height" values="18;6;24;10;18" dur="0.7s" repeatCount="indefinite"/>
+                  <animate attributeName="y" values="177;183;174;181;177" dur="0.7s" repeatCount="indefinite"/>
+                </rect>
+                <rect x="122" y="174" width="6" height="24" rx="3" fill="rgba(0,245,200,0.7)">
+                  <animate attributeName="height" values="24;14;8;22;24" dur="0.45s" repeatCount="indefinite"/>
+                  <animate attributeName="y" values="174;179;183;175;174" dur="0.45s" repeatCount="indefinite"/>
+                </rect>
+                <rect x="132" y="174" width="6" height="24" rx="3" fill="#00f5c8" filter="url(#rfGlow)">
+                  <animate attributeName="height" values="8;20;24;6;8" dur="0.55s" repeatCount="indefinite"/>
+                  <animate attributeName="y" values="183;176;174;184;183" dur="0.55s" repeatCount="indefinite"/>
+                </rect>
+                <rect x="142" y="174" width="6" height="24" rx="3" fill="rgba(0,245,200,0.6)">
+                  <animate attributeName="height" values="20;8;16;24;20" dur="0.65s" repeatCount="indefinite"/>
+                  <animate attributeName="y" values="175;182;178;174;175" dur="0.65s" repeatCount="indefinite"/>
+                </rect>
+                <rect x="152" y="174" width="6" height="24" rx="3" fill="rgba(0,245,200,0.8)">
+                  <animate attributeName="height" values="14;24;6;18;14" dur="0.5s" repeatCount="indefinite"/>
+                  <animate attributeName="y" values="179;174;183;177;179" dur="0.5s" repeatCount="indefinite"/>
+                </rect>
+                <rect x="162" y="174" width="6" height="24" rx="3" fill="rgba(0,245,200,0.5)">
+                  <animate attributeName="height" values="24;10;20;8;24" dur="0.72s" repeatCount="indefinite"/>
+                  <animate attributeName="y" values="174;181;176;183;174" dur="0.72s" repeatCount="indefinite"/>
+                </rect>
+                <rect x="172" y="174" width="6" height="24" rx="3" fill="rgba(0,245,200,0.4)">
+                  <animate attributeName="height" values="6;22;12;24;6" dur="0.58s" repeatCount="indefinite"/>
+                  <animate attributeName="y" values="183;175;180;174;183" dur="0.58s" repeatCount="indefinite"/>
+                </rect>
+                <rect x="182" y="174" width="6" height="24" rx="3" fill="rgba(0,245,200,0.5)">
+                  <animate attributeName="height" values="16;6;24;10;16" dur="0.62s" repeatCount="indefinite"/>
+                  <animate attributeName="y" values="178;183;174;181;178" dur="0.62s" repeatCount="indefinite"/>
+                </rect>
+
+                <!-- HEAD BOLTS -->
+                <circle cx="66" cy="64" r="4" fill="#0a1525" stroke="rgba(0,245,200,0.2)" stroke-width="1"/>
+                <circle cx="214" cy="64" r="4" fill="#0a1525" stroke="rgba(0,245,200,0.2)" stroke-width="1"/>
+                <circle cx="66" cy="210" r="4" fill="#0a1525" stroke="rgba(0,245,200,0.2)" stroke-width="1"/>
+                <circle cx="214" cy="210" r="4" fill="#0a1525" stroke="rgba(0,245,200,0.2)" stroke-width="1"/>
+
+                <!-- TOP FOREHEAD STRIPE -->
+                <rect x="90" y="60" width="100" height="3" rx="2" fill="url(#accentGrad)" opacity="0.4">
+                  <animate attributeName="opacity" values="0.4;0.8;0.4" dur="2s" repeatCount="indefinite"/>
+                </rect>
+              </svg>
+            </div>
+
+            <!-- RUNNING ROBOT BANNER -->
+            <div class="robot-run-banner">
+              <span class="banner-label">AI Agent · Active</span>
+              <span class="banner-status"><span class="status-dot"></span>Running</span>
+              <div class="ground-line"></div>
+
+              <!-- Speed lines -->
+              <div class="speed-line" style="width:60px;bottom:48px;animation-delay:0s;animation-duration:1.6s"></div>
+              <div class="speed-line" style="width:40px;bottom:44px;animation-delay:0.3s;animation-duration:1.8s"></div>
+              <div class="speed-line" style="width:80px;bottom:52px;animation-delay:0.7s;animation-duration:1.4s"></div>
+              <div class="speed-line" style="width:30px;bottom:40px;animation-delay:1.1s;animation-duration:2s"></div>
+
+              <!-- Running Robot SVG -->
+              <div class="running-robot">
+                <svg id="runBotSvg" viewBox="0 0 70 90" width="60" height="78" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <filter id="runGlow">
+                      <feGaussianBlur stdDeviation="2" result="b"/>
+                      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                  </defs>
+
+                  <!-- HEAD -->
+                  <rect x="18" y="2" width="34" height="28" rx="8" fill="#0e1e35" stroke="#00f5c8" stroke-width="1.2" filter="url(#runGlow)"/>
+                  <!-- Antenna -->
+                  <line x1="35" y1="2" x2="35" y2="-4" stroke="rgba(0,245,200,0.6)" stroke-width="1.5"/>
+                  <circle cx="35" cy="-6" r="2.5" fill="#00f5c8">
+                    <animate attributeName="opacity" values="1;0.2;1" dur="0.8s" repeatCount="indefinite"/>
+                  </circle>
+                  <!-- Eyes -->
+                  <rect x="22" y="8" width="10" height="8" rx="3" fill="#060e1a"/>
+                  <circle cx="27" cy="12" r="3" fill="#00f5c8" filter="url(#runGlow)">
+                    <animate attributeName="r" values="3;4;3" dur="1s" repeatCount="indefinite"/>
+                  </circle>
+                  <rect x="38" y="8" width="10" height="8" rx="3" fill="#060e1a"/>
+                  <circle cx="43" cy="12" r="3" fill="#00f5c8" filter="url(#runGlow)">
+                    <animate attributeName="r" values="3;4;3" dur="1s" begin="0.2s" repeatCount="indefinite"/>
+                  </circle>
+                  <!-- Mouth grille -->
+                  <rect x="24" y="22" width="22" height="5" rx="2" fill="#060e1a"/>
+                  <rect x="26" y="23" width="3" height="3" rx="1" fill="rgba(0,245,200,0.6)">
+                    <animate attributeName="opacity" values="1;0.2;1" dur="0.3s" repeatCount="indefinite"/>
+                  </rect>
+                  <rect x="31" y="23" width="3" height="3" rx="1" fill="rgba(0,245,200,0.8)">
+                    <animate attributeName="opacity" values="0.2;1;0.2" dur="0.4s" repeatCount="indefinite"/>
+                  </rect>
+                  <rect x="36" y="23" width="3" height="3" rx="1" fill="rgba(0,245,200,0.6)">
+                    <animate attributeName="opacity" values="1;0.2;1" dur="0.35s" repeatCount="indefinite"/>
+                  </rect>
+                  <rect x="41" y="23" width="3" height="3" rx="1" fill="rgba(0,245,200,0.5)">
+                    <animate attributeName="opacity" values="0.3;1;0.3" dur="0.5s" repeatCount="indefinite"/>
+                  </rect>
+
+                  <!-- TORSO -->
+                  <rect x="14" y="32" width="42" height="30" rx="8" fill="#0a1828" stroke="rgba(0,245,200,0.2)" stroke-width="1"/>
+                  <!-- Chest panel -->
+                  <rect x="22" y="37" width="26" height="18" rx="4" fill="#060e1a" stroke="rgba(0,245,200,0.15)" stroke-width="1"/>
+                  <rect x="25" y="40" width="7" height="12" rx="2" fill="rgba(0,245,200,0.1)"/>
+                  <circle cx="28.5" cy="46" r="3" fill="rgba(0,245,200,0.5)">
+                    <animate attributeName="opacity" values="0.5;1;0.5" dur="0.9s" repeatCount="indefinite"/>
+                  </circle>
+                  <rect x="36" y="40" width="9" height="5" rx="1.5" fill="rgba(123,94,167,0.5)">
+                    <animate attributeName="fill" values="rgba(123,94,167,0.5);rgba(0,245,200,0.5);rgba(123,94,167,0.5)" dur="1.2s" repeatCount="indefinite"/>
+                  </rect>
+                  <rect x="36" y="47" width="9" height="5" rx="1.5" fill="rgba(255,107,107,0.4)">
+                    <animate attributeName="opacity" values="0.4;1;0.4" dur="0.7s" repeatCount="indefinite"/>
+                  </rect>
+
+                  <!-- LEFT ARM (running swing) -->
+                  <g>
+                    <rect x="2" y="33" width="10" height="26" rx="5" fill="#0a1828" stroke="rgba(0,245,200,0.2)" stroke-width="1"/>
+                    <rect x="3" y="58" width="8" height="12" rx="4" fill="#0a1828" stroke="rgba(0,245,200,0.15)" stroke-width="1"/>
+                    <animateTransform attributeName="transform" type="rotate" values="-30 7 36;30 7 36;-30 7 36" dur="0.5s" repeatCount="indefinite"/>
+                  </g>
+
+                  <!-- RIGHT ARM (opposite swing) -->
+                  <g>
+                    <rect x="58" y="33" width="10" height="26" rx="5" fill="#0a1828" stroke="rgba(0,245,200,0.2)" stroke-width="1"/>
+                    <rect x="59" y="58" width="8" height="12" rx="4" fill="#0a1828" stroke="rgba(0,245,200,0.15)" stroke-width="1"/>
+                    <animateTransform attributeName="transform" type="rotate" values="30 63 36;-30 63 36;30 63 36" dur="0.5s" repeatCount="indefinite"/>
+                  </g>
+
+                  <!-- HIPS -->
+                  <rect x="18" y="60" width="34" height="8" rx="4" fill="#081220" stroke="rgba(0,245,200,0.15)" stroke-width="1"/>
+
+                  <!-- LEFT LEG -->
+                  <g id="legL">
+                    <rect x="20" y="66" width="12" height="22" rx="5" fill="#0a1828" stroke="rgba(0,245,200,0.18)" stroke-width="1"/>
+                    <rect x="18" y="85" width="16" height="8" rx="4" fill="#0a1828" stroke="rgba(0,245,200,0.2)" stroke-width="1"/>
+                    <animateTransform attributeName="transform" type="rotate" values="-35 26 68;35 26 68;-35 26 68" dur="0.5s" repeatCount="indefinite"/>
+                  </g>
+
+                  <!-- RIGHT LEG (opposite) -->
+                  <g id="legR">
+                    <rect x="38" y="66" width="12" height="22" rx="5" fill="#0a1828" stroke="rgba(0,245,200,0.18)" stroke-width="1"/>
+                    <rect x="36" y="85" width="16" height="8" rx="4" fill="#0a1828" stroke="rgba(0,245,200,0.2)" stroke-width="1"/>
+                    <animateTransform attributeName="transform" type="rotate" values="35 44 68;-35 44 68;35 44 68" dur="0.5s" repeatCount="indefinite"/>
+                  </g>
+
+                  <!-- EXHAUST PARTICLES -->
+                  <circle cx="8" cy="60" r="2" fill="var(--accent)" opacity="0.7">
+                    <animate attributeName="cx" values="8;-10" dur="0.4s" repeatCount="indefinite"/>
+                    <animate attributeName="opacity" values="0.7;0" dur="0.4s" repeatCount="indefinite"/>
+                    <animate attributeName="r" values="2;0.5" dur="0.4s" repeatCount="indefinite"/>
+                  </circle>
+                  <circle cx="5" cy="55" r="1.5" fill="var(--accent)" opacity="0.5">
+                    <animate attributeName="cx" values="5;-12" dur="0.5s" begin="0.1s" repeatCount="indefinite"/>
+                    <animate attributeName="opacity" values="0.5;0" dur="0.5s" begin="0.1s" repeatCount="indefinite"/>
+                  </circle>
+                </svg>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="container">
+      <div class="row g-0">
+        <div class="col-6 col-md-3 stat-item reveal">
+          <span class="stat-num" data-count="99.9">0</span>
+          <span class="stat-label">% Uptime SLA</span>
+        </div>
+        <div class="col-6 col-md-3 stat-item reveal" style="transition-delay:0.1s">
+          <span class="stat-num" data-count="50">0</span>
+          <span class="stat-label">K+ Active Users</span>
+        </div>
+        <div class="col-6 col-md-3 stat-item reveal" style="transition-delay:0.2s">
+          <span class="stat-num" data-count="200">0</span>
+          <span class="stat-label">M+ Queries/Month</span>
+        </div>
+        <div class="col-6 col-md-3 stat-item reveal" style="transition-delay:0.3s">
+          <span class="stat-num" data-count="40">0</span>
+          <span class="stat-label">+ Languages</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="text-center mb-5 reveal">
+        <span class="section-tag">Capabilities</span>
+        <h2 class="section-title">Everything your AI stack needs</h2>
+        <p class="section-sub mx-auto">From language models to computer vision — one platform, infinite possibilities.</p>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-cpu"></i></div>
+            <h3>Neural Language Models</h3>
+            <p>Access GPT-4 class models fine-tuned on your data with <em>context windows up to 200K tokens</em> for deep understanding.</p>
+            <a href="#" class="arrow-link">Learn more <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal" style="transition-delay:0.1s">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-eye"></i></div>
+            <h3>Computer Vision API</h3>
+            <p>Detect, classify, and segment objects in real-time with 98.7% accuracy using our vision transformer architecture.</p>
+            <a href="#" class="arrow-link">Learn more <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal" style="transition-delay:0.2s">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-graph-up-arrow"></i></div>
+            <h3>Predictive Analytics</h3>
+            <p>Forecast trends, detect anomalies, and automate decisions using time-series and tabular ML pipelines.</p>
+            <a href="#" class="arrow-link">Learn more <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal" style="transition-delay:0.3s">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-mic"></i></div>
+            <h3>Voice & Speech AI</h3>
+            <p>Transcribe, translate, and synthesize speech in 40+ languages with near-zero latency for real-world deployments.</p>
+            <a href="#" class="arrow-link">Learn more <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal" style="transition-delay:0.4s">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+            <h3>AI Safety & Guardrails</h3>
+            <p>Built-in content moderation, hallucination detection, and compliance tools for enterprise-grade safety.</p>
+            <a href="#" class="arrow-link">Learn more <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal" style="transition-delay:0.5s">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-plugin"></i></div>
+            <h3>Plugin Ecosystem</h3>
+            <p>Connect to 200+ tools — Slack, Notion, GitHub, Salesforce — with no-code automations or our REST API.</p>
+            <a href="#" class="arrow-link">Learn more <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how" id="how">
+    <div class="container">
+      <div class="row g-5 align-items-center">
+        <div class="col-lg-5 reveal">
+          <span class="section-tag">Process</span>
+          <h2 class="section-title">From prompt to production in minutes</h2>
+          <p class="section-sub">No ML PhD required. Our platform abstracts complexity so your team can focus on what matters — building.</p>
+        </div>
+        <div class="col-lg-7">
+          <div class="step-card reveal" style="transition-delay:0.1s">
+            <div class="step-num">01</div>
+            <div>
+              <h4>Connect Your Data</h4>
+              <p>Upload documents, connect databases, or stream APIs. Our ingestion pipeline handles any format — PDFs, CSVs, JSON, SQL, and more.</p>
+            </div>
+          </div>
+          <div class="step-card reveal" style="transition-delay:0.2s">
+            <div class="step-num">02</div>
+            <div>
+              <h4>Configure Your Model</h4>
+              <p>Choose a foundation model, apply fine-tuning, set guardrails, and configure retrieval-augmented generation — all in a visual editor.</p>
+            </div>
+          </div>
+          <div class="step-card reveal" style="transition-delay:0.3s">
+            <div class="step-num">03</div>
+            <div>
+              <h4>Deploy & Monitor</h4>
+              <p>Deploy to our global edge network with one click. Monitor latency, token usage, accuracy, and costs in a real-time dashboard.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section class="demo-section" id="demo">
+    <div class="container">
+      <div class="text-center mb-5 reveal">
+        <span class="section-tag">Live Demo</span>
+        <h2 class="section-title">See NeuralMind in action</h2>
+      </div>
+      <div class="row justify-content-center">
+        <div class="col-lg-9 reveal">
+          <div class="demo-terminal">
+            <div class="terminal-bar">
+              <span class="terminal-dot dot-r"></span>
+              <span class="terminal-dot dot-y"></span>
+              <span class="terminal-dot dot-g"></span>
+              <span class="terminal-title">neuralmind — api shell</span>
+            </div>
+            <div class="terminal-body" id="terminalBody"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing" id="pricing">
+    <div class="container">
+      <div class="text-center mb-5 reveal">
+        <span class="section-tag">Pricing</span>
+        <h2 class="section-title">Transparent pricing,<br>no surprises</h2>
+        <p class="section-sub mx-auto">Start free. Scale as you grow. Cancel anytime — no contracts, no hidden fees.</p>
+      </div>
+      <div class="row g-4 justify-content-center">
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="pricing-card">
+            <p class="plan-name">Starter</p>
+            <div class="plan-price">$0<span>/mo</span></div>
+            <p class="plan-desc">Perfect for individuals and hobby projects.</p>
+            <ul class="plan-features">
+              <li><i class="bi bi-check2-circle"></i>100K tokens/month</li>
+              <li><i class="bi bi-check2-circle"></i>2 AI models access</li>
+              <li><i class="bi bi-check2-circle"></i>Community support</li>
+              <li><i class="bi bi-check2-circle"></i>Public API access</li>
+              <li><i class="bi bi-x-circle" style="color:var(--muted)"></i><span style="color:var(--muted)">Custom fine-tuning</span></li>
+            </ul>
+            <button class="btn btn-plan btn-plan-outline">Get Started Free</button>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal" style="transition-delay:0.1s">
+          <div class="pricing-card featured">
+            <span class="featured-badge">Most Popular</span>
+            <p class="plan-name">Pro</p>
+            <div class="plan-price">$49<span>/mo</span></div>
+            <p class="plan-desc">For teams building real products at scale.</p>
+            <ul class="plan-features">
+              <li><i class="bi bi-check2-circle"></i>10M tokens/month</li>
+              <li><i class="bi bi-check2-circle"></i>All AI models</li>
+              <li><i class="bi bi-check2-circle"></i>Priority support 24/7</li>
+              <li><i class="bi bi-check2-circle"></i>Custom fine-tuning</li>
+              <li><i class="bi bi-check2-circle"></i>Team collaboration</li>
+            </ul>
+            <button class="btn btn-plan btn-plan-filled">Start Pro Trial</button>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal" style="transition-delay:0.2s">
+          <div class="pricing-card">
+            <p class="plan-name">Enterprise</p>
+            <div class="plan-price">Custom</div>
+            <p class="plan-desc">Dedicated infrastructure for large organizations.</p>
+            <ul class="plan-features">
+              <li><i class="bi bi-check2-circle"></i>Unlimited tokens</li>
+              <li><i class="bi bi-check2-circle"></i>Private deployment</li>
+              <li><i class="bi bi-check2-circle"></i>SLA 99.99% uptime</li>
+              <li><i class="bi bi-check2-circle"></i>Dedicated ML engineer</li>
+              <li><i class="bi bi-check2-circle"></i>SSO & compliance tools</li>
+            </ul>
+            <button class="btn btn-plan btn-plan-outline">Contact Sales</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials" id="testimonials">
+    <div class="container">
+      <div class="text-center mb-5 reveal">
+        <span class="section-tag">Testimonials</span>
+        <h2 class="section-title">Loved by builders worldwide</h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="testi-card">
+            <div class="stars">★★★★★</div>
+            <blockquote>"NeuralMind cut our ML pipeline development time from 3 months to just 2 weeks. The RAG setup alone saved us hundreds of engineering hours."</blockquote>
+            <div class="testi-author">
+              <div class="avatar">SR</div>
+              <div>
+                <div class="author-name">Sanya R.</div>
+                <div class="author-role">CTO, Velocity Labs</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal" style="transition-delay:0.1s">
+          <div class="testi-card">
+            <div class="stars">★★★★★</div>
+            <blockquote>"The fine-tuning workflow is genuinely magical. We trained a domain-specific model on our legal docs in an afternoon and it outperformed GPT-4 on our benchmarks."</blockquote>
+            <div class="testi-author">
+              <div class="avatar" style="background:linear-gradient(135deg,#ff6b6b,#ffbd2e)">MK</div>
+              <div>
+                <div class="author-name">Marcus K.</div>
+                <div class="author-role">Lead Engineer, LexAI</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal" style="transition-delay:0.2s">
+          <div class="testi-card">
+            <div class="stars">★★★★★</div>
+            <blockquote>"Switching from a patchwork of different APIs to NeuralMind unified our stack. One SDK, one bill, one dashboard — our DevEx improved dramatically."</blockquote>
+            <div class="testi-author">
+              <div class="avatar" style="background:linear-gradient(135deg,#7b5ea7,#00f5c8)">AP</div>
+              <div>
+                <div class="author-name">Aiko P.</div>
+                <div class="author-role">VP Product, DataFlow</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="reveal">
+        <span class="section-tag">Get Started</span>
+        <h2 class="section-title">Ready to build with AI?</h2>
+        <p>Join thousands of teams already shipping smarter products with NeuralMind.</p>
+        <div class="cta-input-group">
+          <input type="email" class="cta-input" placeholder="Enter your work email..."/>
+          <button class="btn-primary-hero">Start for Free</button>
+        </div>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:14px">No credit card required · Free tier forever · SOC 2 Type II certified</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="row g-5">
+        <div class="col-lg-4">
+          <div class="footer-brand">Neural<span>Mind</span></div>
+          <p class="footer-desc">The AI platform built for speed, scale, and developers who demand the best.</p>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+          <h6 class="footer-heading">Product</h6>
+          <ul class="footer-links">
+            <li><a href="#">Features</a></li>
+            <li><a href="#">Pricing</a></li>
+            <li><a href="#">Changelog</a></li>
+            <li><a href="#">Roadmap</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+          <h6 class="footer-heading">Developers</h6>
+          <ul class="footer-links">
+            <li><a href="#">Documentation</a></li>
+            <li><a href="#">API Reference</a></li>
+            <li><a href="#">SDK</a></li>
+            <li><a href="#">Status</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+          <h6 class="footer-heading">Company</h6>
+          <ul class="footer-links">
+            <li><a href="#">About</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+          <h6 class="footer-heading">Legal</h6>
+          <ul class="footer-links">
+            <li><a href="#">Privacy</a></li>
+            <li><a href="#">Terms</a></li>
+            <li><a href="#">Security</a></li>
+            <li><a href="#">Cookies</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 NeuralMind Technologies. All rights reserved.</p>
+        <div class="social-links">
+          <a href="#"><i class="bi bi-twitter-x"></i></a>
+          <a href="#"><i class="bi bi-linkedin"></i></a>
+          <a href="#"><i class="bi bi-github"></i></a>
+          <a href="#"><i class="bi bi-discord"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  (function animCursor() {
+    cursor.style.left = (mx - 6) + 'px';
+    cursor.style.top  = (my - 6) + 'px';
+    rx += (mx - rx - 18) * 0.12;
+    ry += (my - ry - 18) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top  = ry + 'px';
+    requestAnimationFrame(animCursor);
+  })();
+
+  // PARTICLE CANVAS
+  const canvas = document.getElementById('particleCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  for (let i = 0; i < 60; i++) {
+    particles.push({
+      x: Math.random()*window.innerWidth, y: Math.random()*window.innerHeight,
+      vx: (Math.random()-0.5)*0.3, vy: (Math.random()-0.5)*0.3,
+      r: Math.random()*1.5+0.5, opacity: Math.random()*0.5+0.1
+    });
+  }
+  function drawParticles() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(0,245,200,${p.opacity})`;
+      ctx.fill();
+    });
+    // draw lines
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i+1; j < particles.length; j++) {
+        const d = Math.hypot(particles[i].x - particles[j].x, particles[i].y - particles[j].y);
+        if (d < 130) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(0,245,200,${0.05*(1-d/130)})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(drawParticles);
+  }
+  drawParticles();
+
+  // Robot face eye-tracking on mousemove
+  document.addEventListener('mousemove', function(e) {
+    const face = document.querySelector('.robot-face-wrap');
+    if (!face) return;
+    const rect = face.getBoundingClientRect();
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top + rect.height/2;
+    const dx = (e.clientX - cx) / window.innerWidth;
+    const dy = (e.clientY - cy) / window.innerHeight;
+    const mx = Math.max(-3, Math.min(3, dx * 8));
+    const my = Math.max(-3, Math.min(3, dy * 8));
+    // Move pupils
+    const pupils = document.querySelectorAll('#robotFaceSvg circle[r="5"]');
+    pupils.forEach((p, i) => {
+      const bx = i === 0 ? 102 : 178;
+      p.setAttribute('cx', bx + mx);
+      p.setAttribute('cy', 110 + my);
+    });
+  });
+
+  // SCROLL REVEAL
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => io.observe(el));
+
+  // COUNTER ANIMATION
+  function animCount(el) {
+    const target = parseFloat(el.dataset.count);
+    const isFloat = target % 1 !== 0;
+    let cur = 0;
+    const step = target / 80;
+    const tick = () => {
+      cur = Math.min(cur + step, target);
+      el.textContent = isFloat ? cur.toFixed(1) : Math.floor(cur);
+      if (cur < target) requestAnimationFrame(tick);
+    };
+    tick();
+  }
+  const statIO = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { animCount(e.target); statIO.unobserve(e.target); } });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.stat-num').forEach(el => statIO.observe(el));
+
+  // TERMINAL ANIMATION
+  const lines = [
+    { type: 'prompt', text: '$ neuralmind init --model gpt-turbo --rag true' },
+    { type: 'out',    text: '  Connecting to NeuralMind API... ✓' },
+    { type: 'out',    text: '  Loading model: gpt-turbo-v3 (200K context)' },
+    { type: 'out',    text: '  RAG pipeline: enabled  |  Vector DB: Pinecone' },
+    { type: 'success',text: '  ✓ Ready in 342ms' },
+    { type: 'prompt', text: '' },
+    { type: 'prompt', text: '$ neuralmind query "Summarize our Q4 sales data"' },
+    { type: 'out',    text: '  Retrieving documents (top-k: 8)...' },
+    { type: 'highlight', text: '  → Revenue grew 34% YoY, reaching $12.4M' },
+    { type: 'highlight', text: '  → Enterprise segment: +68% (largest in company history)' },
+    { type: 'highlight', text: '  → Churn rate dropped to 2.1% (prev: 4.7%)' },
+    { type: 'success', text: '  ✓ 3 sources cited  |  Tokens: 1,247  |  Latency: 820ms' },
+    { type: 'prompt', text: '' },
+  ];
+  const body = document.getElementById('terminalBody');
+  const colorMap = { prompt: '#00f5c8', out: '#6b7a99', highlight: '#ffbd2e', success: '#28c840' };
+  let li = 0, ci = 0;
+  function typeTerminal() {
+    if (li >= lines.length) { body.innerHTML += `<div><span style="color:#00f5c8">$ </span><span class="cursor-blink"></span></div>`; return; }
+    const line = lines[li];
+    if (ci === 0) { body.innerHTML += `<div class="t-line" id="tl${li}" style="color:${colorMap[line.type]||'#c9d1e3'}"></div>`; }
+    const el = document.getElementById('tl'+li);
+    if (ci < line.text.length) {
+      el.textContent += line.text[ci];
+      ci++;
+      setTimeout(typeTerminal, line.type === 'prompt' ? 45 : 18);
+    } else {
+      li++; ci = 0;
+      setTimeout(typeTerminal, line.type === 'prompt' ? 500 : 120);
+    }
+    body.scrollTop = body.scrollHeight;
+  }
+  const termIO = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) { setTimeout(typeTerminal, 500); termIO.disconnect(); }
+  }, { threshold: 0.3 });
+  termIO.observe(body);
+  </script>
+</body>
+</html>
+
+<script>
+// ============================
+// SPEAKING ROBOT BANNER
+// ============================
+const SPEAK_MSG = "Hi, I am Robot. This is an A.I. support website. Welcome to NeuralMind — the future of artificial intelligence.";
+let isSpeaking = false;
+let mouthAnimId = null;
+
+const mouthBarIds = ['sm1','sm2','sm3','sm4','sm5','sm6','sm7'];
+
+function animateMouth(active) {
+  if (!active) {
+    mouthBarIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.setAttribute('height','8'); el.setAttribute('y','53'); }
+    });
+    return;
+  }
+  function tick() {
+    if (!isSpeaking) return;
+    mouthBarIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const h = Math.floor(Math.random() * 9) + 2;
+      el.setAttribute('height', h);
+      el.setAttribute('y', 57 - h);
+    });
+    mouthAnimId = setTimeout(tick, 80);
+  }
+  tick();
+}
+
+function pulseEyes(active) {
+  const pl = document.getElementById('srPupilL');
+  const pr = document.getElementById('srPupilR');
+  if (pl) pl.setAttribute('r', active ? '4.5' : '3.5');
+  if (pr) pr.setAttribute('r', active ? '4.5' : '3.5');
+}
+
+function setSpeakingUI(speaking) {
+  isSpeaking = speaking;
+  const wave  = document.getElementById('soundWave');
+  const btn   = document.getElementById('speakBtn');
+  const btnTx = document.getElementById('speakBtnTxt');
+  if (!wave || !btn) return;
+  if (speaking) {
+    wave.classList.add('speaking');
+    btn.classList.add('speaking');
+    btn.querySelector('.speak-icon').textContent = '🔇';
+    btnTx.textContent = 'Stop';
+    animateMouth(true);
+    pulseEyes(true);
+  } else {
+    wave.classList.remove('speaking');
+    btn.classList.remove('speaking');
+    btn.querySelector('.speak-icon').textContent = '🔊';
+    btnTx.textContent = 'Hear Me';
+    clearTimeout(mouthAnimId);
+    animateMouth(false);
+    pulseEyes(false);
+  }
+}
+
+function triggerSpeak() {
+  if (!('speechSynthesis' in window)) {
+    alert('Sorry, your browser does not support speech synthesis.');
+    return;
+  }
+  if (isSpeaking) {
+    window.speechSynthesis.cancel();
+    setSpeakingUI(false);
+    return;
+  }
+  const utter = new SpeechSynthesisUtterance(SPEAK_MSG);
+  utter.rate  = 0.88;
+  utter.pitch = 0.7;
+  utter.volume = 1;
+
+  const voices = window.speechSynthesis.getVoices();
+  const pick = voices.find(v => /google uk|daniel|fred|samantha|alex|en.gb/i.test(v.name))
+             || voices.find(v => /en/i.test(v.lang));
+  if (pick) utter.voice = pick;
+
+  utter.onstart = () => setSpeakingUI(true);
+  utter.onend   = () => setSpeakingUI(false);
+  utter.onerror = () => setSpeakingUI(false);
+
+  window.speechSynthesis.speak(utter);
+}
+
+// Auto-speak on page load (after 2s delay)
+window.addEventListener('load', function() {
+  setTimeout(function() {
+    if ('speechSynthesis' in window) {
+      const voices = window.speechSynthesis.getVoices();
+      if (voices.length === 0) {
+        window.speechSynthesis.onvoiceschanged = function() { triggerSpeak(); };
+      } else {
+        triggerSpeak();
+      }
+    }
+  }, 2000);
+});
+</script>
